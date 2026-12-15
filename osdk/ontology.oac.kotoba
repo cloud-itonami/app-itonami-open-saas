@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-open-saas
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.opensaasplatform.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-open-saas")
+  (:iri-base "https://itonami.cloud/ns/open-saas-platform#")
+
+  (class :open-saas-platform/Tenant
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/tenantName :open-saas-platform/registrationDate :open-saas-platform/isActive :open-saas-platform/tierCode])
+    (:invariant "forall t in Tenant: isActive(t) -> exists w in Workspace: w.owningTenant == t and not w.isArchived")
+    (:meaning "Enforces that a tenant cannot have active subscriptions without at least one non-archived workspace."))
+
+  (class :open-saas-platform/Workspace
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/workspaceName :open-saas-platform/seatCount :open-saas-platform/isArchived])
+    (:invariant "forall u in UsageRecord: u.sourceWorkspace.isArchived == false and u.sourceWorkspace.owningTenant.isActive == true")
+    (:meaning "Ensures usage records are only created for workspaces belonging to active tenants with valid subscriptions."))
+
+  (class :open-saas-platform/Subscription
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/planCode :open-saas-platform/monthlyAmount :open-saas-platform/startDate :open-saas-platform/renewalDate :open-saas-platform/isAutoRenew])
+    (:invariant "forall a in AuditEntry: no update operation may change a.payloadHash or a.occurredAt")
+    (:meaning "Guarantees that audit entries are append-only and their payloadHash cannot be modified after creation."))
+
+  (class :open-saas-platform/UsageRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/metricName :open-saas-platform/quantity :open-saas-platform/recordedAt :open-saas-platform/isOverQuota])
+    (:invariant "forall o in Opportunity: stageCode(o) is monotonically non-decreasing along the defined stage ordering")
+    (:meaning "Prevents regression of opportunity pipeline stages; once advanced, a stage cannot revert."))
+
+  (class :open-saas-platform/AuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/actorId :open-saas-platform/actionCode :open-saas-platform/occurredAt :open-saas-platform/payloadHash])
+    (:invariant "forall w in Workspace: w.seatCount <= max(monthlyAmount / seatUnitPrice, 0) for w.owningTenant.activeSubscription")
+    (:meaning "Validates that workspace seatCount never exceeds the entitlement granted by the owning tenant's active subscription."))
+
+  (class :open-saas-platform/Opportunity
+    (:extends [:kotoba/Resource])
+    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/opportunityName :open-saas-platform/stageCode :open-saas-platform/estimatedValue :open-saas-platform/closeDate :open-saas-platform/isQualified])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A sales pipeline opportunity tracked in the Salesforce-equivalent CRM module, representing a potential tenant acquisition or expansion."))
+
+  (relation :open-saas-platform/tenantOwnsWorkspace
+    (:from :open-saas-platform/Tenant)
+    (:to :open-saas-platform/Workspace)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/tenantHasSubscription
+    (:from :open-saas-platform/Tenant)
+    (:to :open-saas-platform/Subscription)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/workspaceGeneratesUsage
+    (:from :open-saas-platform/Workspace)
+    (:to :open-saas-platform/UsageRecord)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/auditEntryReferencesTenant
+    (:from :open-saas-platform/AuditEntry)
+    (:to :open-saas-platform/Tenant)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/opportunityConvertsToTenant
+    (:from :open-saas-platform/Opportunity)
+    (:to :open-saas-platform/Tenant)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (action :open-saas-platform/provision-new-tenant
+    (:target :open-saas-platform/Tenant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier."))
+
+  (action :open-saas-platform/update-subscription-tier
+    (:target :open-saas-platform/Subscription)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Changes the plan code and recalculates the monthly billing amount for an existing subscription."))
+
+  (action :open-saas-platform/record-usage-event
+    (:target :open-saas-platform/UsageRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new metered usage record against a workspace, evaluating quota thresholds."))
+
+  (action :open-saas-platform/archive-workspace
+    (:target :open-saas-platform/Workspace)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a workspace as archived, preventing further seat assignments and usage recording."))
+
+  (action :open-saas-platform/advance-opportunity-stage
+    (:target :open-saas-platform/Opportunity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Moves an opportunity to the next pipeline stage and updates qualification status accordingly."))
+
+)
