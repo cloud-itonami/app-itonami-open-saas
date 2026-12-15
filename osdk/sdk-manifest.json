@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-saas-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOpenSaas",
+  "ontologySha256": "6dec32fe8411be9cd6e93c4879a95d96e5f5d342d955168438980c827892fbdf",
+  "ontologyMetadataSha256": "29f5c67214d310894ab8debc10d2707033e86847966f7e069db6783bbddfc572",
+  "sdkTreeSha256": "b35d26a0a80fa39284400815fca2003964296676c45eb3edfa7149b640f1fb1b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3b6bc7c9e89ac8df022f12e3e2c70b67e002b7fad4fe4cc3ea88513483a5963c"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "af301f613ef77610fe763376d840736e55130233d799149272a8ed28f2513e3c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "43d02a5312ceb8832f07bd4dff5a918855b234f9d82f06657878f5d0d1dceb82"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceOpportunityStage.ts",
+      "sha256": "d642d3706252d6c1d450a67bdb2c6a5b549114898690625426f761111112e20f"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveWorkspace.ts",
+      "sha256": "22d754d6f2c4cb4d34515534f60c80ac106b7d886766140fb69a5acdc5f55b5c"
+    },
+    {
+      "path": "sdk/ontology/actions/provisionNewTenant.ts",
+      "sha256": "b75e7dc5ee019a76df69eaf5f6e76ff157921b60f9b1581e59134ef48ebcab76"
+    },
+    {
+      "path": "sdk/ontology/actions/recordUsageEvent.ts",
+      "sha256": "f5f689e484c4026d7d3e8f9af2de2953ae6dcc8da44f46f1436632bbba729810"
+    },
+    {
+      "path": "sdk/ontology/actions/updateSubscriptionTier.ts",
+      "sha256": "734374b9e686c42b9424ec0caf8a67a709b02d8e3cb1d72d27e8052f11373eb5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "3ac6daecbc95d31255125292fa4d30ceb03b83e80aeb9ae61db5c1c5848d421f"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "de91280bc0442953993c64b1b969d69b27a503800157c71e8dbc8b02a4e2a125"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditEntry.ts",
+      "sha256": "10798e3557ba3c926f2f9b6ae00ef2afde86c89f9edac107b58b3861bd61c0f0"
+    },
+    {
+      "path": "sdk/ontology/objects/Opportunity.ts",
+      "sha256": "2cfa8ba8fb00e19e6a927f6f22a375658ede79d55f054f88deec68f4bfbf546f"
+    },
+    {
+      "path": "sdk/ontology/objects/Subscription.ts",
+      "sha256": "d6f1ee6c18c7e8880dcd071a7579b3a33f7bd81a82e3bbb1732be5905a408ece"
+    },
+    {
+      "path": "sdk/ontology/objects/Tenant.ts",
+      "sha256": "474fc3e5f9e4a47b9f925f1c8ab8fbaa027c7918acacf2e6c149de200fc94755"
+    },
+    {
+      "path": "sdk/ontology/objects/UsageRecord.ts",
+      "sha256": "211cacf2187465eef7579b30963abd566e3df226e29b02517785b204e581ea6e"
+    },
+    {
+      "path": "sdk/ontology/objects/Workspace.ts",
+      "sha256": "3495e3e09185449104d20ea03394d293275decde4bb68d542338af716a4b8045"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
