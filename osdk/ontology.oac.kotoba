@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-open-saas")
   (:iri-base "https://itonami.cloud/ns/open-saas-platform#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :open-saas-platform/Tenant
     (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/tenantName :open-saas-platform/registrationDate :open-saas-platform/isActive :open-saas-platform/tierCode])
-    (:invariant "forall t in Tenant: isActive(t) -> exists w in Workspace: w.owningTenant == t and not w.isArchived")
-    (:meaning "Enforces that a tenant cannot have active subscriptions without at least one non-archived workspace."))
-
-  (class :open-saas-platform/Workspace
-    (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
-    (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/workspaceName :open-saas-platform/seatCount :open-saas-platform/isArchived])
-    (:invariant "forall u in UsageRecord: u.sourceWorkspace.isArchived == false and u.sourceWorkspace.owningTenant.isActive == true")
-    (:meaning "Ensures usage records are only created for workspaces belonging to active tenants with valid subscriptions."))
+    (:required [:open-saas-platform/entityId :open-saas-platform/tenantName :open-saas-platform/isicCode :open-saas-platform/lifecycleState :open-saas-platform/provisionedAt :open-saas-platform/lastAuditAt])
+    (:invariant "tenant.lifecycleState must always be a valid member of {pending, active, suspended, archived} and transitions must follow the directed acycl")
+    (:meaning "Enforces that tenant state transitions follow the defined lifecycle graph (pending → active → suspended → archived) and that no backward tra"))
 
   (class :open-saas-platform/Subscription
     (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/planCode :open-saas-platform/monthlyAmount :open-saas-platform/startDate :open-saas-platform/renewalDate :open-saas-platform/isAutoRenew])
-    (:invariant "forall a in AuditEntry: no update operation may change a.payloadHash or a.occurredAt")
-    (:meaning "Guarantees that audit entries are append-only and their payloadHash cannot be modified after creation."))
+    (:required [:open-saas-platform/entityId :open-saas-platform/tierCode :open-saas-platform/monthlyAmount :open-saas-platform/seatCount :open-saas-platform/renewalDate :open-saas-platform/isActive])
+    (:invariant "subscription.monthlyAmount must be non-negative, subscription.seatCount must be a positive integer, and subscription.validationDigest must b")
+    (:meaning "Guarantees that subscription tier changes are validated against seat count limits and that the validationDigest property binds the VALIDATE_"))
 
-  (class :open-saas-platform/UsageRecord
+  (class :open-saas-platform/Workspace
     (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/metricName :open-saas-platform/quantity :open-saas-platform/recordedAt :open-saas-platform/isOverQuota])
-    (:invariant "forall o in Opportunity: stageCode(o) is monotonically non-decreasing along the defined stage ordering")
-    (:meaning "Prevents regression of opportunity pipeline stages; once advanced, a stage cannot revert."))
-
-  (class :open-saas-platform/AuditEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
-    (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/actorId :open-saas-platform/actionCode :open-saas-platform/occurredAt :open-saas-platform/payloadHash])
-    (:invariant "forall w in Workspace: w.seatCount <= max(monthlyAmount / seatUnitPrice, 0) for w.owningTenant.activeSubscription")
-    (:meaning "Validates that workspace seatCount never exceeds the entitlement granted by the owning tenant's active subscription."))
+    (:required [:open-saas-platform/entityId :open-saas-platform/workspaceName :open-saas-platform/status :open-saas-platform/resourceQuota :open-saas-platform/archivedAt])
+    (:invariant "usageRecord.quantity must be non-negative, usageRecord.eventTimestamp must not be in the future, and usageRecord.billable must be consistent")
+    (:meaning "Ensures that every usage record is correctly attributed to a workspace and that billable flag is determined by comparing cumulative usage ag"))
 
   (class :open-saas-platform/Opportunity
     (:extends [:kotoba/Resource])
-    (:implements [:open-saas-platform/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :open-saas-platform/entityId)
-    (:required [:open-saas-platform/entityId :open-saas-platform/opportunityName :open-saas-platform/stageCode :open-saas-platform/estimatedValue :open-saas-platform/closeDate :open-saas-platform/isQualified])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A sales pipeline opportunity tracked in the Salesforce-equivalent CRM module, representing a potential tenant acquisition or expansion."))
+    (:required [:open-saas-platform/entityId :open-saas-platform/dealName :open-saas-platform/pipelineStage :open-saas-platform/estimatedValue :open-saas-platform/contactHash :open-saas-platform/closeDate :open-saas-platform/probability])
+    (:invariant "opportunity.pipelineStage must be a valid member of {prospecting, qualification, proposal, negotiation, closed-won, closed-lost}, opportunit")
+    (:meaning "Maintains that opportunity pipeline stages follow the defined progression order and that probability values remain within the valid range."))
 
-  (relation :open-saas-platform/tenantOwnsWorkspace
-    (:from :open-saas-platform/Tenant)
-    (:to :open-saas-platform/Workspace)
-    (:foreign-key :open-saas-platform/entityId))
+  (class :open-saas-platform/UsageRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/metricType :open-saas-platform/quantity :open-saas-platform/eventTimestamp :open-saas-platform/billable :open-saas-platform/workspaceId])
+    (:invariant "auditEntry.isImmutable, when true, must have a non-null validationDigest that matches the SHA-256 of the entry payload at seal time.")
+    (:meaning "Enforces that once an audit entry is sealed, its payload cannot be modified and the validationDigest serves as a cryptographic integrity anc"))
+
+  (class :open-saas-platform/AuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :open-saas-platform/entityId)
+    (:required [:open-saas-platform/entityId :open-saas-platform/actionCode :open-saas-platform/actorHash :open-saas-platform/occurredAt :open-saas-platform/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable, append-only audit log entry recording state transitions, access events, and governance decisions."))
 
   (relation :open-saas-platform/tenantHasSubscription
     (:from :open-saas-platform/Tenant)
     (:to :open-saas-platform/Subscription)
     (:foreign-key :open-saas-platform/entityId))
 
-  (relation :open-saas-platform/workspaceGeneratesUsage
+  (relation :open-saas-platform/tenantHasWorkspace
+    (:from :open-saas-platform/Tenant)
+    (:to :open-saas-platform/Workspace)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/workspaceHasUsageRecord
     (:from :open-saas-platform/Workspace)
     (:to :open-saas-platform/UsageRecord)
     (:foreign-key :open-saas-platform/entityId))
 
-  (relation :open-saas-platform/auditEntryReferencesTenant
+  (relation :open-saas-platform/opportunityLinkedToTenant
+    (:from :open-saas-platform/Opportunity)
+    (:to :open-saas-platform/Tenant)
+    (:foreign-key :open-saas-platform/entityId))
+
+  (relation :open-saas-platform/auditEntryCoversEntity
     (:from :open-saas-platform/AuditEntry)
     (:to :open-saas-platform/Tenant)
     (:foreign-key :open-saas-platform/entityId))
 
-  (relation :open-saas-platform/opportunityConvertsToTenant
-    (:from :open-saas-platform/Opportunity)
-    (:to :open-saas-platform/Tenant)
-    (:foreign-key :open-saas-platform/entityId))
+  (cross-relation :open-saas-platform/openSaasPlatformToRepositoryAnchor
+    (:from :open-saas-platform/Tenant)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :open-saas-platform/repositoryAnchorId))
+
+  (cross-relation :open-saas-platform/openSaasPlatformToCanonicalParent
+    (:from :open-saas-platform/Tenant)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :open-saas-platform/canonicalTargetId))
 
   (action :open-saas-platform/provision-new-tenant
     (:target :open-saas-platform/Tenant)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier."))
+    (:meaning "Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow."))
 
   (action :open-saas-platform/update-subscription-tier
     (:target :open-saas-platform/Subscription)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Changes the plan code and recalculates the monthly billing amount for an existing subscription."))
+    (:meaning "Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly."))
 
   (action :open-saas-platform/record-usage-event
     (:target :open-saas-platform/UsageRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new metered usage record against a workspace, evaluating quota thresholds."))
-
-  (action :open-saas-platform/archive-workspace
-    (:target :open-saas-platform/Workspace)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a workspace as archived, preventing further seat assignments and usage recording."))
+    (:meaning "Appends a new metered usage event against the specified workspace, evaluating billable threshold against the parent subscription."))
 
   (action :open-saas-platform/advance-opportunity-stage
     (:target :open-saas-platform/Opportunity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Moves an opportunity to the next pipeline stage and updates qualification status accordingly."))
+    (:meaning "Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates."))
+
+  (action :open-saas-platform/archive-workspace
+    (:target :open-saas-platform/Workspace)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable."))
+
+  (action :open-saas-platform/seal-audit-entry
+    (:target :open-saas-platform/AuditEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an audit entry as immutable by setting isImmutable to true and computing the final validation digest."))
 
 )

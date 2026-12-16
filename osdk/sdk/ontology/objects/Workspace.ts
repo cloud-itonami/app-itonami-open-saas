@@ -18,23 +18,39 @@ import type {
 
 export namespace Workspace {
   export type PropertyKeys =
+    | 'archivedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isArchived'
-    | 'seatCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resourceQuota'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest'
     | 'workspaceName';
 
   export interface Links {
-    readonly owningTenant: $SingleLinkAccessor<Tenant>;
+    readonly parentTenant: $SingleLinkAccessor<Tenant>;
     readonly usageRecords: UsageRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArchivedAt'
+     */
+    readonly archivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +84,27 @@ export namespace Workspace {
     /**
      *   property status: active
      *
-     *   display name: 'IsArchived'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isArchived: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeatCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly seatCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResourceQuota'
+     */
+    readonly resourceQuota: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +153,7 @@ export interface Workspace extends $ObjectTypeDefinition {
     strictProps: Workspace.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Workspace';
-    description: 'An isolated operational environment within a tenant, used to organize resources, seats, and usage tracking.';
+    description: 'An isolated operational workspace within a tenant containing resources, users, and configuration artifacts.';
     displayName: 'Workspace';
     icon: {
       type: 'blueprint';
@@ -134,19 +162,31 @@ export interface Workspace extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      owningTenant: $ObjectMetadata.Link<Tenant, false>;
+      parentTenant: $ObjectMetadata.Link<Tenant, false>;
       usageRecords: $ObjectMetadata.Link<UsageRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArchivedAt'
+       */
+      archivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +220,27 @@ export interface Workspace extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsArchived'
+       *   display name: 'OntologyVerificationState'
        */
-      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeatCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      seatCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResourceQuota'
+       */
+      resourceQuota: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

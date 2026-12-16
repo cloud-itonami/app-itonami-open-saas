@@ -1,10 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Workspace } from './Workspace.js';
 import type { Subscription } from './Subscription.js';
-import type { AuditEntry } from './AuditEntry.js';
+import type { Workspace } from './Workspace.js';
 import type { Opportunity } from './Opportunity.js';
+import type { AuditEntry } from './AuditEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,26 +22,38 @@ import type {
 
 export namespace Tenant {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'registrationDate'
+    | 'isicCode'
+    | 'lastAuditAt'
+    | 'lifecycleState'
+    | 'ontologyVerificationState'
+    | 'provisionedAt'
+    | 'repositoryAnchorId'
     | 'tenantName'
-    | 'tierCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditEntries: $SingleLinkAccessor<AuditEntry>;
-    readonly sourceOpportunity: $SingleLinkAccessor<Opportunity>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly coveredEntity: $SingleLinkAccessor<AuditEntry>;
+    readonly linkedTenant: $SingleLinkAccessor<Opportunity>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly subscriptions: Subscription.ObjectSet;
     readonly workspaces: Workspace.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,27 +87,45 @@ export namespace Tenant {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsicCode'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'LastAuditAt'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly lastAuditAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LifecycleState'
+     */
+    readonly lifecycleState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvisionedAt'
+     */
+    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TenantName'
      */
     readonly tenantName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TierCode'
-     */
-    readonly tierCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,7 +168,7 @@ export interface Tenant extends $ObjectTypeDefinition {
     strictProps: Tenant.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Tenant';
-    description: 'A registered multi-tenant organization that owns workspaces, subscriptions, and usage records within the open-saas platform.';
+    description: 'A registered multi-tenant SaaS customer organization with lifecycle state, ISIC classification, and provisioning posture.';
     displayName: 'Tenant';
     icon: {
       type: 'blueprint';
@@ -145,14 +177,16 @@ export interface Tenant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntries: $ObjectMetadata.Link<AuditEntry, false>;
-      sourceOpportunity: $ObjectMetadata.Link<Opportunity, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      coveredEntity: $ObjectMetadata.Link<AuditEntry, false>;
+      linkedTenant: $ObjectMetadata.Link<Opportunity, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       subscriptions: $ObjectMetadata.Link<Subscription, true>;
       workspaces: $ObjectMetadata.Link<Workspace, true>;
     };
@@ -160,6 +194,12 @@ export interface Tenant extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,27 +233,45 @@ export interface Tenant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsicCode'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'LastAuditAt'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastAuditAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LifecycleState'
+       */
+      lifecycleState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvisionedAt'
+       */
+      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TenantName'
        */
       tenantName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TierCode'
-       */
-      tierCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

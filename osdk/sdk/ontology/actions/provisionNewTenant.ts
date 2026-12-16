@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace provisionNewTenant {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,28 +47,46 @@ export namespace provisionNewTenant {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isicCode: {
+      displayName: 'IsicCode';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
     };
-    registrationDate: {
-      displayName: 'RegistrationDate';
+    lastAuditAt: {
+      displayName: 'LastAuditAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    lifecycleState: {
+      displayName: 'LifecycleState';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    provisionedAt: {
+      displayName: 'ProvisionedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     tenantName: {
       displayName: 'TenantName';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    tierCode: {
-      displayName: 'TierCode';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +104,11 @@ export namespace provisionNewTenant {
   };
 
   /**
-   * Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier.
+   * Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +119,19 @@ export namespace provisionNewTenant {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isicCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly registrationDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastAuditAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tenantName: ActionParam.PrimitiveType<'string'>;
-
-    readonly tierCode?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace provisionNewTenant {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier.
+     * Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: provisionNewTenant.Params,
@@ -124,28 +156,32 @@ export namespace provisionNewTenant {
 }
 
 /**
- * Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier.
+ * Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} registrationDate
+ * @param {ActionParam.PrimitiveType<"string">} isicCode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastAuditAt]
+ * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} tenantName
- * @param {ActionParam.PrimitiveType<"string">} [tierCode]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface provisionNewTenant extends ActionDefinition<provisionNewTenant.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'provisionNewTenant';
-    description: 'Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier.';
+    description: "Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow.";
     displayName: 'Provision New Tenant';
     modifiedEntities: {
       Tenant: {

@@ -17,24 +17,33 @@ import type {
 
 export namespace Subscription {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAutoRenew'
+    | 'isActive'
     | 'monthlyAmount'
-    | 'planCode'
+    | 'ontologyVerificationState'
     | 'renewalDate'
-    | 'startDate'
+    | 'repositoryAnchorId'
+    | 'seatCount'
+    | 'tierCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly subscribedTenant: $SingleLinkAccessor<Tenant>;
+    readonly parentTenant: $SingleLinkAccessor<Tenant>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +77,9 @@ export namespace Subscription {
     /**
      *   property status: active
      *
-     *   display name: 'IsAutoRenew'
+     *   display name: 'IsActive'
      */
-    readonly isAutoRenew: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +89,9 @@ export namespace Subscription {
     /**
      *   property status: active
      *
-     *   display name: 'PlanCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly planCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace Subscription {
     /**
      *   property status: active
      *
-     *   display name: 'StartDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeatCount'
+     */
+    readonly seatCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TierCode'
+     */
+    readonly tierCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface Subscription extends $ObjectTypeDefinition {
     strictProps: Subscription.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Subscription';
-    description: 'A billing agreement between a tenant and the platform that defines entitlements, pricing, and renewal terms.';
+    description: 'A billing subscription linking a tenant to a service tier with pricing, renewal cadence, and metering thresholds.';
     displayName: 'Subscription';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface Subscription extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      subscribedTenant: $ObjectMetadata.Link<Tenant, false>;
+      parentTenant: $ObjectMetadata.Link<Tenant, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +218,9 @@ export interface Subscription extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAutoRenew'
+       *   display name: 'IsActive'
        */
-      isAutoRenew: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +230,9 @@ export interface Subscription extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PlanCode'
+       *   display name: 'OntologyVerificationState'
        */
-      planCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface Subscription extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      startDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeatCount'
+       */
+      seatCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TierCode'
+       */
+      tierCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

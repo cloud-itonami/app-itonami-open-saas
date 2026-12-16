@@ -1,0 +1,108 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-open-saas
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.opensaasplatform.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-open-saas")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 16)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4317)
+    (:md/sha256 "ee8e67a10caf33fa1f7918a5f89ff17fa76873c9454892615e5e9dad2a2eac41"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 3860)
+    (:md/sha256 "2e24022f6d421d2c5598af427249f7f261cfb7c285d507eb7d9efc63e331e92b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/01-reference-case-study.md")
+    (:md/role :doc)
+    (:md/bytes 4112)
+    (:md/sha256 "25b6776be80fc9bf561fdc0f35c07989a00b838397ef3f03d7766bd5240141da"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/02-onboarding-playbook.md")
+    (:md/role :doc)
+    (:md/bytes 7174)
+    (:md/sha256 "4578bdc1130bef3f59a5ee1688d3250674ffc2f37c11f87761b66e09fdb5d590"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/03-contract-sow.md")
+    (:md/role :doc)
+    (:md/bytes 7740)
+    (:md/sha256 "6ac83ad04775eb7a38a7da368ae54639a556b2484225e7f5b6130cd83e05303e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/04-poc-plan.md")
+    (:md/role :doc)
+    (:md/bytes 6851)
+    (:md/sha256 "b0d8c7de0489a713ddda89a3f4406b01234f22ea275a888196f817342edc1456"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/05-discovery-script.md")
+    (:md/role :doc)
+    (:md/bytes 7406)
+    (:md/sha256 "390b416cbc371dd2c02461a9e488e98e0cbf5f290ecf6b622d28ee803991a551"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/06-inbound-content.md")
+    (:md/role :doc)
+    (:md/bytes 8002)
+    (:md/sha256 "73bcf85d9b1f9ff43650c2ad515f2558a9b35176d86819440e1efaf786ed646c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/07-outbound-sequence.md")
+    (:md/role :doc)
+    (:md/bytes 8644)
+    (:md/sha256 "ddaa3cd32f2b30c00e08e2e28368c66916ba4c2928c569439ab0aa2e7667da88"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/08-pricing.md")
+    (:md/role :doc)
+    (:md/bytes 7366)
+    (:md/sha256 "1a202fab954d6735bc58e8e3181d5f3b75618049ec93900931ccbcefdee02af4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-11
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/09-demo-script.md")
+    (:md/role :doc)
+    (:md/bytes 9298)
+    (:md/sha256 "8dc077e30835c237c398865930430738f795e526b60d6605a9dd00255377a3cf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-12
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/10-landing-page.md")
+    (:md/role :doc)
+    (:md/bytes 8550)
+    (:md/sha256 "5138bbf69ca49c078cd659cd20bae152d2cf4b61f257e310c9021d109d982630"))
+
+  (instance :gov/DocumentationArtifact :md/doc-13
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/11-messaging-pillars.md")
+    (:md/role :doc)
+    (:md/bytes 9331)
+    (:md/sha256 "fb276d6f378ebbe155192d6211def1c66dff75c7395ebe3d82134b730621b253"))
+
+  (instance :gov/DocumentationArtifact :md/doc-14
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/12-positioning.md")
+    (:md/role :doc)
+    (:md/bytes 8657)
+    (:md/sha256 "8b3273213cd36d980bb1fc1279461a44e2f7c440b64ccc0dea81d8e59ba74668"))
+
+  (instance :gov/DocumentationArtifact :md/doc-15
+    (:md/path "appview/salesforce-crm-sfcrm9x3/sales/13-icp.md")
+    (:md/role :doc)
+    (:md/bytes 8754)
+    (:md/sha256 "bab9b83ef10f1b08c0f34927eca3e6aaa958cc2fa4980213b00002e77cad838d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-16
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 5159)
+    (:md/sha256 "9bb7957991897397b6b82a6b61d38c1863cfa4a53d80bea0f8302752de05e278"))
+
+)

@@ -11,17 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceOpportunityStage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     closeDate: {
       displayName: 'CloseDate';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    contactHash: {
+      displayName: 'ContactHash';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dealName: {
+      displayName: 'DealName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,22 +71,28 @@ export namespace advanceOpportunityStage {
       nullable: false;
       type: 'string';
     };
-    isQualified: {
-      displayName: 'IsQualified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    opportunityName: {
-      displayName: 'OpportunityName';
+    pipelineStage: {
+      displayName: 'PipelineStage';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    stageCode: {
-      displayName: 'StageCode';
+    probability: {
+      displayName: 'Probability';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +110,18 @@ export namespace advanceOpportunityStage {
   };
 
   /**
-   * Moves an opportunity to the next pipeline stage and updates qualification status accordingly.
+   * Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly closeDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly contactHash?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dealName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +133,13 @@ export namespace advanceOpportunityStage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isQualified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly opportunityName: ActionParam.PrimitiveType<'string'>;
+    readonly pipelineStage: ActionParam.PrimitiveType<'string'>;
 
-    readonly stageCode: ActionParam.PrimitiveType<'string'>;
+    readonly probability?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace advanceOpportunityStage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Moves an opportunity to the next pipeline stage and updates qualification status accordingly.
+     * Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceOpportunityStage.Params,
@@ -132,29 +164,33 @@ export namespace advanceOpportunityStage {
 }
 
 /**
- * Moves an opportunity to the next pipeline stage and updates qualification status accordingly.
+ * Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [closeDate]
+ * @param {ActionParam.PrimitiveType<"string">} [contactHash]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} dealName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"double">} estimatedValue
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isQualified]
- * @param {ActionParam.PrimitiveType<"string">} opportunityName
- * @param {ActionParam.PrimitiveType<"string">} stageCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pipelineStage
+ * @param {ActionParam.PrimitiveType<"double">} [probability]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceOpportunityStage extends ActionDefinition<advanceOpportunityStage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceOpportunityStage';
-    description: 'Moves an opportunity to the next pipeline stage and updates qualification status accordingly.';
+    description: 'Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates.';
     displayName: 'Advance Opportunity Stage';
     modifiedEntities: {
       Opportunity: {

@@ -18,19 +18,22 @@ import type {
 export namespace AuditEntry {
   export type PropertyKeys =
     | 'actionCode'
-    | 'actorId'
+    | 'actorHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isImmutable'
     | 'occurredAt'
-    | 'payloadHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedTenants: Tenant.ObjectSet;
+    readonly auditEntries: Tenant.ObjectSet;
   }
 
   export interface Props {
@@ -43,9 +46,15 @@ export namespace AuditEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'ActorHash'
      */
-    readonly actorId: $PropType['string'] | undefined;
+    readonly actorHash: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace AuditEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IsImmutable'
+     */
+    readonly isImmutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OccurredAt'
      */
     readonly occurredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface AuditEntry extends $ObjectTypeDefinition {
     strictProps: AuditEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuditEntry';
-    description: 'An immutable log entry recording a state-changing operation on any platform object, ensuring regulatory and operational traceability.';
+    description: 'An immutable, append-only audit log entry recording state transitions, access events, and governance decisions.';
     displayName: 'Audit Entry';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface AuditEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedTenants: $ObjectMetadata.Link<Tenant, true>;
+      auditEntries: $ObjectMetadata.Link<Tenant, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,9 +181,15 @@ export interface AuditEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'ActorHash'
        */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      actorHash: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface AuditEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsImmutable'
+       */
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OccurredAt'
        */
       occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

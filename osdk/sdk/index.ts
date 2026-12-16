@@ -3,6 +3,7 @@ export {
   archiveWorkspace,
   provisionNewTenant,
   recordUsageEvent,
+  sealAuditEntry,
   updateSubscriptionTier,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -10,7 +11,16 @@ export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { AuditEntry, Opportunity, Subscription, Tenant, UsageRecord, Workspace } from './ontology/objects.js';
+export {
+  AuditEntry,
+  RepositoryAnchor,
+  SekaiShushuDomain,
+  Opportunity,
+  Subscription,
+  Tenant,
+  UsageRecord,
+  Workspace,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';

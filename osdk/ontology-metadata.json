@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-opportunity-stage": {
       "apiName": "advance-opportunity-stage",
-      "description": "Moves an opportunity to the next pipeline stage and updates qualification status accordingly.",
+      "description": "Transitions an opportunity to the next pipeline stage, updating win probability and close date estimates.",
       "displayName": "Advance Opportunity Stage",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "closeDate": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +29,30 @@
           "required": false,
           "typeClasses": []
         },
+        "contactHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContactHash",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "dealName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DealName",
           "required": true,
           "typeClasses": []
         },
@@ -118,31 +145,40 @@
             }
           }
         },
-        "isQualified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsQualified",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "opportunityName": {
+        "pipelineStage": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OpportunityName",
+          "displayName": "PipelineStage",
           "required": true,
           "typeClasses": []
         },
-        "stageCode": {
+        "probability": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Probability",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StageCode",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +205,7 @@
     },
     "archive-workspace": {
       "apiName": "archive-workspace",
-      "description": "Marks a workspace as archived, preventing further seat assignments and usage recording.",
+      "description": "Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable.",
       "displayName": "Archive Workspace",
       "operations": [
         {
@@ -178,6 +214,24 @@
         }
       ],
       "parameters": {
+        "archivedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ArchivedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,21 +321,39 @@
             }
           }
         },
-        "isArchived": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsArchived",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "seatCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resourceQuota": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SeatCount",
+          "displayName": "ResourceQuota",
+          "required": true,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +390,7 @@
     },
     "provision-new-tenant": {
       "apiName": "provision-new-tenant",
-      "description": "Registers a new tenant organization on the platform, creating initial workspace and assigning a default subscription tier.",
+      "description": "Creates a new tenant record with initial lifecycle state 'pending', assigns ISIC classification, and triggers workspace provisioning workflow.",
       "displayName": "Provision New Tenant",
       "operations": [
         {
@@ -327,6 +399,588 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isicCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IsicCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastAuditAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastAuditAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "lifecycleState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LifecycleState",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ProvisionedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "tenantName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TenantName",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.provision-new-tenant",
+      "status": "ACTIVE"
+    },
+    "record-usage-event": {
+      "apiName": "record-usage-event",
+      "description": "Appends a new metered usage event against the specified workspace, evaluating billable threshold against the parent subscription.",
+      "displayName": "Record Usage Event",
+      "operations": [
+        {
+          "objectTypeApiName": "UsageRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "billable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Billable",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EventTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "metricType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MetricType",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "quantity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Quantity",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "workspaceId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkspaceId",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.record-usage-event",
+      "status": "ACTIVE"
+    },
+    "seal-audit-entry": {
+      "apiName": "seal-audit-entry",
+      "description": "Marks an audit entry as immutable by setting isImmutable to true and computing the final validation digest.",
+      "displayName": "Seal Audit Entry",
+      "operations": [
+        {
+          "objectTypeApiName": "AuditEntry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "actionCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActionCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "actorHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActorHash",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isImmutable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsImmutable",
+          "required": false,
+          "typeClasses": []
+        },
+        "occurredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OccurredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.seal-audit-entry",
+      "status": "ACTIVE"
+    },
+    "update-subscription-tier": {
+      "apiName": "update-subscription-tier",
+      "description": "Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly.",
+      "displayName": "Update Subscription Tier",
+      "operations": [
+        {
+          "objectTypeApiName": "Subscription",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -422,322 +1076,6 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": true,
-          "typeClasses": []
-        },
-        "registrationDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RegistrationDate",
-          "required": true,
-          "typeClasses": []
-        },
-        "tenantName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TenantName",
-          "required": true,
-          "typeClasses": []
-        },
-        "tierCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TierCode",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.provision-new-tenant",
-      "status": "ACTIVE"
-    },
-    "record-usage-event": {
-      "apiName": "record-usage-event",
-      "description": "Appends a new metered usage record against a workspace, evaluating quota thresholds.",
-      "displayName": "Record Usage Event",
-      "operations": [
-        {
-          "objectTypeApiName": "UsageRecord",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isOverQuota": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsOverQuota",
-          "required": false,
-          "typeClasses": []
-        },
-        "metricName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MetricName",
-          "required": true,
-          "typeClasses": []
-        },
-        "quantity": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Quantity",
-          "required": true,
-          "typeClasses": []
-        },
-        "recordedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RecordedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.record-usage-event",
-      "status": "ACTIVE"
-    },
-    "update-subscription-tier": {
-      "apiName": "update-subscription-tier",
-      "description": "Changes the plan code and recalculates the monthly billing amount for an existing subscription.",
-      "displayName": "Update Subscription Tier",
-      "operations": [
-        {
-          "objectTypeApiName": "Subscription",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isAutoRenew": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAutoRenew",
           "required": false,
           "typeClasses": []
         },
@@ -750,13 +1088,13 @@
           "required": true,
           "typeClasses": []
         },
-        "planCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlanCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "renewalDate": {
@@ -768,12 +1106,30 @@
           "required": false,
           "typeClasses": []
         },
-        "startDate": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "StartDate",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seatCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SeatCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "tierCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TierCode",
           "required": true,
           "typeClasses": []
         },
@@ -802,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-open-saas under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -921,10 +1269,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "referencedTenants",
+          "apiName": "auditEntries",
           "cardinality": "MANY",
-          "displayName": "referencedTenants",
-          "linkTypeRid": "ri.AuditEntry.audit-entry-references-tenant.Tenant",
+          "displayName": "auditEntries",
+          "linkTypeRid": "ri.AuditEntry.audit-entry-covers-entity.Tenant",
           "objectTypeApiName": "Tenant",
           "status": "ACTIVE"
         }
@@ -933,7 +1281,7 @@
         "aliases": [],
         "apiName": "AuditEntry",
         "datasources": [],
-        "description": "An immutable log entry recording a state-changing operation on any platform object, ensuring regulatory and operational traceability.",
+        "description": "An immutable, append-only audit log entry recording state transitions, access events, and governance decisions.",
         "displayName": "Audit Entry",
         "icon": {
           "color": "#2D72D2",
@@ -955,12 +1303,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorId": {
+          "actorHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorId",
-            "rid": "ri.AuditEntry.actorId",
+            "displayName": "ActorHash",
+            "rid": "ri.AuditEntry.actorHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1027,6 +1387,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isImmutable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsImmutable",
+            "rid": "ri.AuditEntry.isImmutable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "occurredAt": {
             "dataType": {
               "type": "timestamp"
@@ -1039,12 +1411,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.AuditEntry.payloadHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1085,7 +1469,7 @@
     "Opportunity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1094,10 +1478,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "convertedTenants",
+          "apiName": "opportunities",
           "cardinality": "MANY",
-          "displayName": "convertedTenants",
-          "linkTypeRid": "ri.Opportunity.opportunity-converts-to-tenant.Tenant",
+          "displayName": "opportunities",
+          "linkTypeRid": "ri.Opportunity.opportunity-linked-to-tenant.Tenant",
           "objectTypeApiName": "Tenant",
           "status": "ACTIVE"
         }
@@ -1106,7 +1490,7 @@
         "aliases": [],
         "apiName": "Opportunity",
         "datasources": [],
-        "description": "A sales pipeline opportunity tracked in the Salesforce-equivalent CRM module, representing a potential tenant acquisition or expansion.",
+        "description": "A Salesforce-equivalent CRM opportunity tracking a potential deal through pipeline stages with PII-hashed contact references.",
         "displayName": "Opportunity",
         "icon": {
           "color": "#2D72D2",
@@ -1116,6 +1500,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Opportunity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "closeDate": {
             "dataType": {
               "type": "timestamp"
@@ -1128,12 +1524,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "contactHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContactHash",
+            "rid": "ri.Opportunity.contactHash",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.Opportunity.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dealName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DealName",
+            "rid": "ri.Opportunity.dealName",
             "status": {
               "type": "active"
             },
@@ -1200,36 +1620,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isQualified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsQualified",
-            "rid": "ri.Opportunity.isQualified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Opportunity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "opportunityName": {
+          "pipelineStage": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OpportunityName",
-            "rid": "ri.Opportunity.opportunityName",
+            "displayName": "PipelineStage",
+            "rid": "ri.Opportunity.pipelineStage",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stageCode": {
+          "probability": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Probability",
+            "rid": "ri.Opportunity.probability",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StageCode",
-            "rid": "ri.Opportunity.stageCode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Opportunity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1270,7 +1702,7 @@
     "Subscription": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1279,9 +1711,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "subscribedTenant",
+          "apiName": "parentTenant",
           "cardinality": "ONE",
-          "displayName": "subscribedTenant",
+          "displayName": "parentTenant",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.Tenant.tenant-has-subscription.Subscription",
           "objectTypeApiName": "Tenant",
@@ -1292,7 +1724,7 @@
         "aliases": [],
         "apiName": "Subscription",
         "datasources": [],
-        "description": "A billing agreement between a tenant and the platform that defines entitlements, pricing, and renewal terms.",
+        "description": "A billing subscription linking a tenant to a service tier with pricing, renewal cadence, and metering thresholds.",
         "displayName": "Subscription",
         "icon": {
           "color": "#2D72D2",
@@ -1302,6 +1734,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Subscription.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1362,12 +1806,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAutoRenew": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAutoRenew",
-            "rid": "ri.Subscription.isAutoRenew",
+            "displayName": "IsActive",
+            "rid": "ri.Subscription.isActive",
             "status": {
               "type": "active"
             },
@@ -1386,12 +1830,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "planCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlanCode",
-            "rid": "ri.Subscription.planCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Subscription.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1410,12 +1854,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startDate": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartDate",
-            "rid": "ri.Subscription.startDate",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Subscription.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seatCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SeatCount",
+            "rid": "ri.Subscription.seatCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tierCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TierCode",
+            "rid": "ri.Subscription.tierCode",
             "status": {
               "type": "active"
             },
@@ -1456,7 +1924,7 @@
     "Tenant": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1464,14 +1932,6 @@
         }
       },
       "linkTypes": [
-        {
-          "apiName": "workspaces",
-          "cardinality": "MANY",
-          "displayName": "workspaces",
-          "linkTypeRid": "ri.Tenant.tenant-owns-workspace.Workspace",
-          "objectTypeApiName": "Workspace",
-          "status": "ACTIVE"
-        },
         {
           "apiName": "subscriptions",
           "cardinality": "MANY",
@@ -1481,21 +1941,47 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "auditEntries",
+          "apiName": "workspaces",
+          "cardinality": "MANY",
+          "displayName": "workspaces",
+          "linkTypeRid": "ri.Tenant.tenant-has-workspace.Workspace",
+          "objectTypeApiName": "Workspace",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "linkedTenant",
           "cardinality": "ONE",
-          "displayName": "auditEntries",
+          "displayName": "linkedTenant",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AuditEntry.audit-entry-references-tenant.Tenant",
+          "linkTypeRid": "ri.Opportunity.opportunity-linked-to-tenant.Tenant",
+          "objectTypeApiName": "Opportunity",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "coveredEntity",
+          "cardinality": "ONE",
+          "displayName": "coveredEntity",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AuditEntry.audit-entry-covers-entity.Tenant",
           "objectTypeApiName": "AuditEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceOpportunity",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "sourceOpportunity",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Opportunity.opportunity-converts-to-tenant.Tenant",
-          "objectTypeApiName": "Opportunity",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-saas-platform-to-repository-anchor.Tenant",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-saas-platform-to-canonical-parent.Tenant",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1503,7 +1989,7 @@
         "aliases": [],
         "apiName": "Tenant",
         "datasources": [],
-        "description": "A registered multi-tenant organization that owns workspaces, subscriptions, and usage records within the open-saas platform.",
+        "description": "A registered multi-tenant SaaS customer organization with lifecycle state, ISIC classification, and provisioning posture.",
         "displayName": "Tenant",
         "icon": {
           "color": "#2D72D2",
@@ -1513,6 +1999,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Tenant.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1573,24 +2071,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isicCode": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.Tenant.isActive",
+            "displayName": "IsicCode",
+            "rid": "ri.Tenant.isicCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registrationDate": {
+          "lastAuditAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegistrationDate",
-            "rid": "ri.Tenant.registrationDate",
+            "displayName": "LastAuditAt",
+            "rid": "ri.Tenant.lastAuditAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lifecycleState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LifecycleState",
+            "rid": "ri.Tenant.lifecycleState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Tenant.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provisionedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ProvisionedAt",
+            "rid": "ri.Tenant.provisionedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Tenant.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1603,18 +2149,6 @@
             },
             "displayName": "TenantName",
             "rid": "ri.Tenant.tenantName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tierCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TierCode",
-            "rid": "ri.Tenant.tierCode",
             "status": {
               "type": "active"
             },
@@ -1655,7 +2189,7 @@
     "UsageRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1664,11 +2198,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceWorkspace",
+          "apiName": "parentWorkspace",
           "cardinality": "ONE",
-          "displayName": "sourceWorkspace",
+          "displayName": "parentWorkspace",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Workspace.workspace-generates-usage.UsageRecord",
+          "linkTypeRid": "ri.Workspace.workspace-has-usage-record.UsageRecord",
           "objectTypeApiName": "Workspace",
           "status": "ACTIVE"
         }
@@ -1677,7 +2211,7 @@
         "aliases": [],
         "apiName": "UsageRecord",
         "datasources": [],
-        "description": "A metered usage event captured against a tenant workspace, used for billing reconciliation and quota enforcement.",
+        "description": "A metered usage event capturing API calls, compute minutes, or storage consumption against a subscription.",
         "displayName": "Usage Record",
         "icon": {
           "color": "#2D72D2",
@@ -1687,6 +2221,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "billable": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Billable",
+            "rid": "ri.UsageRecord.billable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.UsageRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1723,6 +2281,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "eventTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EventTimestamp",
+            "rid": "ri.UsageRecord.eventTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1747,24 +2317,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOverQuota": {
+          "metricType": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsOverQuota",
-            "rid": "ri.UsageRecord.isOverQuota",
+            "displayName": "MetricType",
+            "rid": "ri.UsageRecord.metricType",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "metricName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MetricName",
-            "rid": "ri.UsageRecord.metricName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.UsageRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1773,7 +2343,7 @@
           },
           "quantity": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "Quantity",
             "rid": "ri.UsageRecord.quantity",
@@ -1783,12 +2353,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RecordedAt",
-            "rid": "ri.UsageRecord.recordedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.UsageRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1818,6 +2388,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workspaceId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkspaceId",
+            "rid": "ri.UsageRecord.workspaceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.UsageRecord",
@@ -1829,7 +2411,7 @@
     "Workspace": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1838,11 +2420,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "owningTenant",
+          "apiName": "parentTenant",
           "cardinality": "ONE",
-          "displayName": "owningTenant",
+          "displayName": "parentTenant",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Tenant.tenant-owns-workspace.Workspace",
+          "linkTypeRid": "ri.Tenant.tenant-has-workspace.Workspace",
           "objectTypeApiName": "Tenant",
           "status": "ACTIVE"
         },
@@ -1850,7 +2432,7 @@
           "apiName": "usageRecords",
           "cardinality": "MANY",
           "displayName": "usageRecords",
-          "linkTypeRid": "ri.Workspace.workspace-generates-usage.UsageRecord",
+          "linkTypeRid": "ri.Workspace.workspace-has-usage-record.UsageRecord",
           "objectTypeApiName": "UsageRecord",
           "status": "ACTIVE"
         }
@@ -1859,7 +2441,7 @@
         "aliases": [],
         "apiName": "Workspace",
         "datasources": [],
-        "description": "An isolated operational environment within a tenant, used to organize resources, seats, and usage tracking.",
+        "description": "An isolated operational workspace within a tenant containing resources, users, and configuration artifacts.",
         "displayName": "Workspace",
         "icon": {
           "color": "#2D72D2",
@@ -1869,6 +2451,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "archivedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ArchivedAt",
+            "rid": "ri.Workspace.archivedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Workspace.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1929,24 +2535,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isArchived": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsArchived",
-            "rid": "ri.Workspace.isArchived",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Workspace.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "seatCount": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Workspace.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resourceQuota": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "SeatCount",
-            "rid": "ri.Workspace.seatCount",
+            "displayName": "ResourceQuota",
+            "rid": "ri.Workspace.resourceQuota",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.Workspace.status",
             "status": {
               "type": "active"
             },
@@ -1995,54 +2625,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openSaasPlatformGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "openSaasPlatformGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.open-saas-platform-to-repository-anchor.Tenant",
+          "objectTypeApiName": "Tenant",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "openSaasPlatformDomainItems",
+          "cardinality": "MANY",
+          "displayName": "openSaasPlatformDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.open-saas-platform-to-canonical-parent.Tenant",
+          "objectTypeApiName": "Tenant",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOpenSaas",
-    "description": "Auditable multi-tenant SaaS foundation ontology covering tenant lifecycle, workspace provisioning, seat management, subscription billing, usage metering, and audit logging with Salesforce-equivalent C",
+    "description": "Auditable multi-tenant SaaS foundation ontology covering tenant lifecycle, subscription billing, workspace provisioning, CRM opportunity management, metered usage, and immutable audit trails.",
     "displayName": "Open SaaS Platform Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-open-saas-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
