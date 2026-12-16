@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateSubscriptionTier {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,8 +47,8 @@ export namespace updateSubscriptionTier {
       nullable: false;
       type: 'string';
     };
-    isAutoRenew: {
-      displayName: 'IsAutoRenew';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -53,10 +59,10 @@ export namespace updateSubscriptionTier {
       nullable: false;
       type: 'double';
     };
-    planCode: {
-      displayName: 'PlanCode';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     renewalDate: {
@@ -65,11 +71,23 @@ export namespace updateSubscriptionTier {
       nullable: true;
       type: 'timestamp';
     };
-    startDate: {
-      displayName: 'StartDate';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    seatCount: {
+      displayName: 'SeatCount';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
+    };
+    tierCode: {
+      displayName: 'TierCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace updateSubscriptionTier {
   };
 
   /**
-   * Changes the plan code and recalculates the monthly billing amount for an existing subscription.
+   * Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +119,19 @@ export namespace updateSubscriptionTier {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAutoRenew?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly monthlyAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly planCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly renewalDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly startDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly seatCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly tierCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace updateSubscriptionTier {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Changes the plan code and recalculates the monthly billing amount for an existing subscription.
+     * Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateSubscriptionTier.Params,
@@ -132,29 +156,32 @@ export namespace updateSubscriptionTier {
 }
 
 /**
- * Changes the plan code and recalculates the monthly billing amount for an existing subscription.
+ * Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isAutoRenew]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"double">} monthlyAmount
- * @param {ActionParam.PrimitiveType<"string">} planCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [renewalDate]
- * @param {ActionParam.PrimitiveType<"timestamp">} startDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} seatCount
+ * @param {ActionParam.PrimitiveType<"string">} tierCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateSubscriptionTier extends ActionDefinition<updateSubscriptionTier.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateSubscriptionTier';
-    description: 'Changes the plan code and recalculates the monthly billing amount for an existing subscription.';
+    description: 'Changes the tier code and recalculates monthly billing amount, updating seat count allocation and renewal date accordingly.';
     displayName: 'Update Subscription Tier';
     modifiedEntities: {
       Subscription: {

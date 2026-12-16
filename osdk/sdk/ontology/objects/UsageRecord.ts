@@ -17,23 +17,39 @@ import type {
 
 export namespace UsageRecord {
   export type PropertyKeys =
+    | 'billable'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'eventTimestamp'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOverQuota'
-    | 'metricName'
+    | 'metricType'
+    | 'ontologyVerificationState'
     | 'quantity'
-    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workspaceId';
 
   export interface Links {
-    readonly sourceWorkspace: $SingleLinkAccessor<Workspace>;
+    readonly parentWorkspace: $SingleLinkAccessor<Workspace>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Billable'
+     */
+    readonly billable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +71,12 @@ export namespace UsageRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EventTimestamp'
+     */
+    readonly eventTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,27 +89,27 @@ export namespace UsageRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsOverQuota'
+     *   display name: 'MetricType'
      */
-    readonly isOverQuota: $PropType['boolean'] | undefined;
+    readonly metricType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MetricName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly metricName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Quantity'
      */
-    readonly quantity: $PropType['integer'] | undefined;
+    readonly quantity: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +122,12 @@ export namespace UsageRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkspaceId'
+     */
+    readonly workspaceId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +158,7 @@ export interface UsageRecord extends $ObjectTypeDefinition {
     strictProps: UsageRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'UsageRecord';
-    description: 'A metered usage event captured against a tenant workspace, used for billing reconciliation and quota enforcement.';
+    description: 'A metered usage event capturing API calls, compute minutes, or storage consumption against a subscription.';
     displayName: 'Usage Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface UsageRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceWorkspace: $ObjectMetadata.Link<Workspace, false>;
+      parentWorkspace: $ObjectMetadata.Link<Workspace, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Billable'
+       */
+      billable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +212,12 @@ export interface UsageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EventTimestamp'
+       */
+      eventTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -184,27 +230,27 @@ export interface UsageRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOverQuota'
+       *   display name: 'MetricType'
        */
-      isOverQuota: $PropertyDef<'boolean', 'nullable', 'single'>;
+      metricType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MetricName'
+       *   display name: 'OntologyVerificationState'
        */
-      metricName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Quantity'
        */
-      quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      quantity: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +263,12 @@ export interface UsageRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkspaceId'
+       */
+      workspaceId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.UsageRecord';
     status: 'ACTIVE';

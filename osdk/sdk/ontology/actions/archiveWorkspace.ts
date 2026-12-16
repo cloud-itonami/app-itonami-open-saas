@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace archiveWorkspace {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    archivedAt: {
+      displayName: 'ArchivedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +53,29 @@ export namespace archiveWorkspace {
       nullable: false;
       type: 'string';
     };
-    isArchived: {
-      displayName: 'IsArchived';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    seatCount: {
-      displayName: 'SeatCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resourceQuota: {
+      displayName: 'ResourceQuota';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -74,9 +98,13 @@ export namespace archiveWorkspace {
   };
 
   /**
-   * Marks a workspace as archived, preventing further seat assignments and usage recording.
+   * Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable.
    */
   export interface Params {
+    readonly archivedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,9 +115,13 @@ export namespace archiveWorkspace {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isArchived: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly seatCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resourceQuota: ActionParam.PrimitiveType<'integer'>;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace archiveWorkspace {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a workspace as archived, preventing further seat assignments and usage recording.
+     * Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: archiveWorkspace.Params,
@@ -116,19 +148,23 @@ export namespace archiveWorkspace {
 }
 
 /**
- * Marks a workspace as archived, preventing further seat assignments and usage recording.
+ * Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [archivedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isArchived
- * @param {ActionParam.PrimitiveType<"integer">} seatCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} resourceQuota
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workspaceName
@@ -136,7 +172,7 @@ export namespace archiveWorkspace {
 export interface archiveWorkspace extends ActionDefinition<archiveWorkspace.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'archiveWorkspace';
-    description: 'Marks a workspace as archived, preventing further seat assignments and usage recording.';
+    description: "Sets workspace status to 'archived', records the archive timestamp, and seals all associated usage records as non-billable.";
     displayName: 'Archive Workspace';
     modifiedEntities: {
       Workspace: {
